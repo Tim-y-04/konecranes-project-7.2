@@ -8,10 +8,9 @@ from datetime import datetime, timedelta
 # 1. UI SETUP & BRANDING
 # ==========================================
 st.set_page_config(page_title="Konecranes OTD Optimizer", layout="wide")
-st.markdown("<div style='text-align: center; color: #FFD700; font-size: 18px; font-weight: bold; font-family: monospace; letter-spacing: 3px;'>WAKANDA FOREVER</div>", unsafe_allow_html=True)
 
 st.title("Konecranes OTD Simulation Platform")
-st.write("Comparing the old system against the Wakanda 2.0.")
+st.write("Comparing the current OTD method with the proposed delay-cause classification method.")
 
 # ==========================================
 # 2. DATA DEFINITIONS & PROFILES
@@ -41,7 +40,7 @@ sim_mode = st.sidebar.selectbox(
     "Select Simulation Mode:",
     [
         "Old System (Baseline)", 
-        "Wakanda System 2.0", 
+        "Proposed System", 
         "Head-to-Head Comparison"
     ]
 )
@@ -83,7 +82,7 @@ if run_btn:
             old_action = "Financial Penalty (Default)" if is_delayed_old else "None"
             old_accountable = "Supplier (Default Fault)" if is_delayed_old else "None"
             
-            # --- WAKANDA SYSTEM 2.0 (Intelligent & Tiered) ---
+            # --- PROPOSED SYSTEM (Intelligent & Tiered) ---
             is_delayed_new = event_seed < current_probs[sup_name]
             
             new_penalty, new_days = 0, 0
@@ -163,10 +162,10 @@ if run_btn:
 
     if "Old System" in sim_mode:
         fig_otd = px.line(daily_stats, x='Date', y='Old_Avg', title="Old System OTD% Performance", color_discrete_sequence=["#ef553b"])
-    elif "Wakanda System" in sim_mode:
-        fig_otd = px.line(daily_stats, x='Date', y='New_Avg', title="Wakanda System 2.0 OTD% Performance", color_discrete_sequence=["#00cc96"])
+    elif "Proposed System" in sim_mode:
+        fig_otd = px.line(daily_stats, x='Date', y='New_Avg', title="Proposed System OTD% Performance", color_discrete_sequence=["#00cc96"])
     else:
-        fig_otd = px.line(daily_stats, x='Date', y=['Old_Avg', 'New_Avg'], title="Comparison: Old vs. Wakanda 2.0",
+        fig_otd = px.line(daily_stats, x='Date', y=['Old_Avg', 'New_Avg'], title="Comparison: Old vs. Proposed System",
                           color_discrete_map={"Old_Avg": "#ef553b", "New_Avg": "#00cc96"})
     st.plotly_chart(fig_otd, use_container_width=True)
 
@@ -188,7 +187,7 @@ if run_btn:
 
         if "Old System" in sim_mode:
             fig_acc = px.bar(sup_accuracy, x='Supplier', y='Old_OTD', color_discrete_sequence=["#ef553b"])
-        elif "Wakanda System" in sim_mode:
+        elif "Proposed System" in sim_mode:
             fig_acc = px.bar(sup_accuracy, x='Supplier', y='New_OTD', color_discrete_sequence=["#00cc96"])
         else:
             fig_acc = px.bar(sup_accuracy.melt(id_vars='Supplier', value_vars=['Old_OTD', 'New_OTD']), 
@@ -205,10 +204,10 @@ if run_btn:
                                  title=f"Root Causes for {sup_filter}")
                 st.plotly_chart(fig_risk, use_container_width=True)
             else:
-                st.info("No delays detected in the selected period for Wakanda System.")
+                st.info("No delays detected in the selected period for Proposed System.")
 
     # ==========================================
-    # 7. AUTOMATED RISK DETECTION (Wakanda 2.0)
+    # 7. AUTOMATED RISK DETECTION (Proposed System)
     # ==========================================
     if "Old System" not in sim_mode:
         st.markdown("---")
@@ -246,7 +245,7 @@ if run_btn:
             return dataframe.style.applymap(color_mapping_func, subset=[subset_col])
 
     # 8A. Old System Audit Log
-    if "Wakanda System" not in sim_mode:
+    if "Proposed System" not in sim_mode:
         st.subheader("📋 Enforcement Audit Log (Old System)")
         st.markdown("*Note how the Old System assigns all blame to the Supplier regardless of the True Root Cause.*")
         
@@ -268,9 +267,9 @@ if run_btn:
         st.dataframe(style_dataframe(df_old_log.sort_values('Date', ascending=False), color_old, 'Action'), use_container_width=True)
         st.download_button("📥 Download Old System Log (CSV)", df_old_log.to_csv(index=False), "old_system_audit_log.csv", "text/csv", key="old_csv")
 
-    # 8B. Wakanda System Audit Log
+    # 8B. Proposed System Audit Log
     if "Old System" not in sim_mode:
-        st.subheader("📋 Enforcement Audit Log (Wakanda 2.0)")
+        st.subheader("📋 Enforcement Audit Log (Proposed System)")
         st.markdown("*Intelligent routing of accountability based on Incoterms and continuous learning.*")
         
         log_filter = st.selectbox("Filter Log by Action:", ["All", "Tier 1: Warning & 8D", "Tier 2: Financial Penalty", "Tier 3: Termination Review", "Freight Claim", "Exempt (Act of God)"])
@@ -297,7 +296,7 @@ if run_btn:
             return ''
         
         st.dataframe(style_dataframe(df_new_log.sort_values('Date', ascending=False), color_new, 'Action'), use_container_width=True)
-        st.download_button("📥 Download Wakanda Log (CSV)", df_new_log.to_csv(index=False), "wakanda_audit_log.csv", "text/csv", key="wak_csv")
+        st.download_button("📥 Download Proposed System Log (CSV)", df_new_log.to_csv(index=False), "proposed_system_audit_log.csv", "text/csv", key="wak_csv")
 
 else:
     st.info("Use the Sidebar to set simulation and 'Run'.")
